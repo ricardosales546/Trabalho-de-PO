@@ -7,12 +7,20 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+// Classe principal responsavel por fazer os testes de ordenacao e pesquisa,
+// medir os tempos de execucao e gerar os 72 arquivos de saida
 public class Main {
 
+    // Numero de repeticoes de cada procedimento para calcular a media de tempo
     private static final int REPETICOES = 5;
+
+    // Tamanho primo da tabela hash para distribuir melhor as chaves e reduzir colisoes
     private static final int TAMANHO_PRIMO_HASH = 4099;
+
+    // Nome do arquivo que contem os 400 nomes de usuarios para as consultas de pesquisa
     private static final String ARQUIVO_NOMES_PESQUISA = "nomes.txt";
 
+    // Lista dos 12 arquivos de entrada (4 tamanhos x 3 disposicoes: alea, inv e ord)
     private static final String[] ARQUIVOS_ENTRADA = {
         "emprestimo1000alea.txt", "emprestimo1000inv.txt", "emprestimo1000ord.txt",
         "emprestimo5000alea.txt", "emprestimo5000inv.txt", "emprestimo5000ord.txt",
@@ -21,29 +29,38 @@ public class Main {
     };
 
     public static void main(String[] args) {
+        // Carrega a lista de nomes para pesquisa uma unica vez antes de iniciar os testes
         ArrayList<String> nomesPesquisa = carregarNomesPesquisa(ARQUIVO_NOMES_PESQUISA);
 
+        // Percorre cada um dos 12 arquivos de entrada
         for (String arquivoEntrada : ARQUIVOS_ENTRADA) {
+            // Extrai o sufixo (ex.: "1000alea.txt") para nomear os 6 arquivos de saida correspondentes
             String sufixo = extrairSufixo(arquivoEntrada);
 
+            // Executa os 3 metodos de ordenacao (chave secundaria: nomeUsuario; desempate: codigoEmprestimo)
             executarOrdenacao("Heapsort", arquivoEntrada, "heap" + sufixo, 1);
             executarOrdenacao("Quicksort", arquivoEntrada, "quick" + sufixo, 2);
             executarOrdenacao("Quicksort+Insercao", arquivoEntrada, "QuickIns" + sufixo, 3);
 
+            // Executa as 3 estruturas de pesquisa pela chave secundaria (nomeUsuario)
             executarPesquisaABB(arquivoEntrada, "ABB" + sufixo, nomesPesquisa);
             executarPesquisaAVL(arquivoEntrada, "AVL" + sufixo, nomesPesquisa);
             executarPesquisaHash(arquivoEntrada, "Hash" + sufixo, nomesPesquisa);
         }
     }
 
+    // Executa o algoritmo de ordenacao escolhido REPETICOES vezes, mede o tempo total
+    // com System.nanoTime() e imprime no console a media em milissegundos por execucao.
     private static void executarOrdenacao(String nomeMetodo, String arquivoEntrada,
                                            String arquivoSaida, int metodo) {
         long inicio = System.nanoTime();
 
         for (int exec = 0; exec < REPETICOES; exec++) {
+            // Recarrega os registros a cada rodada para que o estado inicial nao seja reaproveitado
             ArrayList<Emprestimo> lista = carregarEmprestimos(arquivoEntrada);
             Emprestimo[] vetor = lista.toArray(new Emprestimo[0]);
 
+            // Seleciona o algoritmo conforme o codigo passado
             if (metodo == 1) {
                 Ordenacao.heapsort(vetor);
             } else if (metodo == 2) {
@@ -52,6 +69,7 @@ public class Main {
                 Ordenacao.quicksortComInsercao(vetor);
             }
 
+            // Sobrescreve o arquivo de saida ao final de cada repeticao
             salvarOrdenacao(arquivoSaida, vetor);
         }
 
@@ -60,6 +78,8 @@ public class Main {
         System.out.printf("%-22s | %-24s | Média: %.4f ms%n", nomeMetodo, arquivoEntrada, mediaMs);
     }
 
+    // Carrega os emprestimos, monta a ABB por nomeUsuario, aplica o balanceamento
+    // e salva o resultado das consultas em 5 repeticoes, calculando o tempo medio.
     private static void executarPesquisaABB(String arquivoEntrada, String arquivoSaida,
                                            ArrayList<String> nomesPesquisa) {
         long inicio = System.nanoTime();
@@ -70,6 +90,7 @@ public class Main {
             for (int i = 0; i < lista.size(); i++) {
                 abb.inserir(lista.get(i));
             }
+            // Balanceia a arvore apos a carga (caminhamento central + insercao pelo meio)
             ArvoreABB abbBalanceada = abb.balancear();
 
             salvarResultadoPesquisa(arquivoSaida, nomesPesquisa, abbBalanceada, null, null, 1);
@@ -80,6 +101,8 @@ public class Main {
         System.out.printf("%-22s | %-24s | Média: %.4f ms%n", "Pesquisa ABB", arquivoEntrada, mediaMs);
     }
 
+    // Carrega os emprestimos, insere na arvore AVL (que se autobalanceia a cada insercao)
+    // e grava os resultados das consultas em 5 repeticoes, calculando o tempo medio.
     private static void executarPesquisaAVL(String arquivoEntrada, String arquivoSaida,
                                            ArrayList<String> nomesPesquisa) {
         long inicio = System.nanoTime();
@@ -99,6 +122,8 @@ public class Main {
         System.out.printf("%-22s | %-24s | Média: %.4f ms%n", "Pesquisa AVL", arquivoEntrada, mediaMs);
     }
 
+    // Carrega os emprestimos, insere na tabela hash encadeada de tamanho primo
+    // e grava os resultados das consultas em 5 repeticoes, calculando o tempo medio.
     private static void executarPesquisaHash(String arquivoEntrada, String arquivoSaida,
                                             ArrayList<String> nomesPesquisa) {
         long inicio = System.nanoTime();
@@ -118,6 +143,7 @@ public class Main {
         System.out.printf("%-22s | %-24s | Média: %.4f ms%n", "Pesquisa Hashing", arquivoEntrada, mediaMs);
     }
 
+    // Le um arquivo de emprestimos separado por ";" e retorna a lista de objetos Emprestimo.
     private static ArrayList<Emprestimo> carregarEmprestimos(String caminho) {
         String caminhoResolvido = resolverCaminhoEntrada(caminho);
         ArrayList<Emprestimo> lista = new ArrayList<>();
@@ -125,9 +151,11 @@ public class Main {
             String linha;
             while ((linha = br.readLine()) != null) {
                 linha = linha.trim();
+                // Ignora linhas em branco
                 if (linha.isEmpty()) {
                     continue;
                 }
+                // Divide em ate 6 campos; ignora linhas incompletas ou malformadas
                 String[] partes = linha.split(";", -1);
                 if (partes.length < 6) {
                     continue;
@@ -147,6 +175,7 @@ public class Main {
         return lista;
     }
 
+    // Le o arquivo com os nomes a serem pesquisados, removendo espacos e linhas vazias.
     private static ArrayList<String> carregarNomesPesquisa(String caminho) {
         String caminhoResolvido = resolverCaminhoEntrada(caminho);
         ArrayList<String> nomes = new ArrayList<>();
@@ -164,7 +193,7 @@ public class Main {
         return nomes;
     }
 
-    /** Resolve o caminho do arquivo de entrada considerando o diretório de execução. */
+    // Procura o arquivo de entrada nas pastas esperadas do projeto antes de usar o caminho direto
     private static String resolverCaminhoEntrada(String nomeArquivo) {
         String[] diretoriosBase = {
             "arquivos de teste",
@@ -179,6 +208,7 @@ public class Main {
         return nomeArquivo;
     }
 
+    // Grava o vetor ja ordenado no arquivo de saida, uma linha por emprestimo
     private static void salvarOrdenacao(String arquivoSaida, Emprestimo[] vetor) {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(arquivoSaida))) {
             for (int i = 0; i < vetor.length; i++) {
@@ -190,6 +220,8 @@ public class Main {
         }
     }
 
+    // Consulta cada nome na estrutura selecionada (1 = ABB, 2 = AVL, 3 = Hash)
+    // e escreve os emprestimos encontrados (ou a mensagem de ausencia) e o total.
     private static void salvarResultadoPesquisa(String arquivoSaida, ArrayList<String> nomesPesquisa,
                                                 ArvoreABB abb, ArvoreAVL avl,
                                                 TabelaHashEncadeada hash, int tipoEstrutura) {
@@ -226,6 +258,7 @@ public class Main {
         }
     }
 
+    // Remove o prefixo "emprestimo" para gerar o sufixo dos arquivos de saida
     private static String extrairSufixo(String nomeArquivo) {
         String prefixo = "emprestimo";
         if (nomeArquivo.startsWith(prefixo)) {
