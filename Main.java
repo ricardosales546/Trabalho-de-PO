@@ -15,7 +15,7 @@ public class Main {
     private static final int REPETICOES = 5;
 
     // Tamanho primo da tabela hash para distribuir melhor as chaves e reduzir colisoes
-    private static final int TAMANHO_PRIMO_HASH = 4099;
+    private static final int TAMANHO_PRIMO_HASH = 4099;//Alterar
 
     // Nome do arquivo que contem os 400 nomes de usuarios para as consultas de pesquisa
     private static final String ARQUIVO_NOMES_PESQUISA = "nomes.txt";
