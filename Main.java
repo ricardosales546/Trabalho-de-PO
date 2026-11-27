@@ -1,5 +1,6 @@
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -10,7 +11,7 @@ public class Main {
 
     private static final int REPETICOES = 5;
     private static final int TAMANHO_PRIMO_HASH = 4099;
-    private static final String ARQUIVO_NOMES_PESQUISA = "nomes400.txt";
+    private static final String ARQUIVO_NOMES_PESQUISA = "nomes.txt";
 
     private static final String[] ARQUIVOS_ENTRADA = {
         "emprestimo1000alea.txt", "emprestimo1000inv.txt", "emprestimo1000ord.txt",
@@ -118,8 +119,9 @@ public class Main {
     }
 
     private static ArrayList<Emprestimo> carregarEmprestimos(String caminho) {
+        String caminhoResolvido = resolverCaminhoEntrada(caminho);
         ArrayList<Emprestimo> lista = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(caminho))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(caminhoResolvido))) {
             String linha;
             while ((linha = br.readLine()) != null) {
                 linha = linha.trim();
@@ -140,14 +142,15 @@ public class Main {
                 lista.add(new Emprestimo(codigo, nome, titulo, autor, dtEmp, dtDev));
             }
         } catch (IOException e) {
-            System.err.println("Erro ao ler arquivo " + caminho + ": " + e.getMessage());
+            System.err.println("Erro ao ler arquivo " + caminhoResolvido + ": " + e.getMessage());
         }
         return lista;
     }
 
     private static ArrayList<String> carregarNomesPesquisa(String caminho) {
+        String caminhoResolvido = resolverCaminhoEntrada(caminho);
         ArrayList<String> nomes = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(caminho))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(caminhoResolvido))) {
             String linha;
             while ((linha = br.readLine()) != null) {
                 String nome = linha.trim();
@@ -156,9 +159,24 @@ public class Main {
                 }
             }
         } catch (IOException e) {
-            System.err.println("Erro ao ler arquivo de nomes " + caminho + ": " + e.getMessage());
+            System.err.println("Erro ao ler arquivo de nomes " + caminhoResolvido + ": " + e.getMessage());
         }
         return nomes;
+    }
+
+    /** Resolve o caminho do arquivo de entrada considerando o diretório de execução. */
+    private static String resolverCaminhoEntrada(String nomeArquivo) {
+        String[] diretoriosBase = {
+            "arquivos de teste",
+            "Trabalho-de-PO" + File.separator + "arquivos de teste"
+        };
+        for (String dir : diretoriosBase) {
+            File candidato = new File(dir, nomeArquivo);
+            if (candidato.isFile()) {
+                return candidato.getPath();
+            }
+        }
+        return nomeArquivo;
     }
 
     private static void salvarOrdenacao(String arquivoSaida, Emprestimo[] vetor) {

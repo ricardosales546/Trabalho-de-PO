@@ -5,9 +5,6 @@ public class Ordenacao {
     // 1) HEAPSORT (baseado em heapSort + refazHeap)
     public static void heapsort(Emprestimo[] lista) {
         int quant = lista.length;
-        if (quant <= 1) {
-            return;
-        }
 
         int dir = quant - 1;
         int esq = (dir - 1) / 2;
@@ -51,9 +48,6 @@ public class Ordenacao {
 
     // 2) QUICKSORT
     public static void quicksort(Emprestimo[] lista) {
-        if (lista.length <= 1) {
-            return;
-        }
         ordenaQuick(lista, 0, lista.length - 1);
     }
 
@@ -88,9 +82,6 @@ public class Ordenacao {
 
     // 3) QUICKSORT COM INSERCAO DIRETA (<= 20 elementos)
     public static void quicksortComInsercao(Emprestimo[] lista) {
-        if (lista.length <= 1) {
-            return;
-        }
         ordenaQuickHibrido(lista, 0, lista.length - 1);
     }
 
