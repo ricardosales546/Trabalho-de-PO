@@ -2,17 +2,6 @@ import java.util.ArrayList;
 
 public class TabelaHashEncadeada {
 
-    private static class ItemHash {
-        String chaveNome;
-        ArrayList<Emprestimo> emprestimos;
-
-        ItemHash(Emprestimo primeiro) {
-            this.chaveNome = primeiro.getNomeUsuario();
-            this.emprestimos = new ArrayList<>();
-            this.emprestimos.add(primeiro);
-        }
-    }
-
     private final ArrayList<ItemHash>[] vetor;
     private final int m;
 
@@ -23,6 +12,36 @@ public class TabelaHashEncadeada {
         for (int i = 0; i < m; i++) {
             this.vetor[i] = new ArrayList<>();
         }
+    }
+
+    // Calcula o tamanho da tabela: o primeiro numero primo maior ou igual a quantidade
+    // de registros. Assim o tamanho se adapta a cada arquivo (1000, 5000, 10000, 50000)
+    // e o modulo por um primo espalha melhor as chaves, reduzindo colisoes.
+    public static int calcularTamanhoPrimo(int quantRegistros) {
+        int candidato = quantRegistros;
+        if (candidato < 2) {
+            candidato = 2;
+        }
+        while (!ehPrimo(candidato)) {
+            candidato++;
+        }
+        return candidato;
+    }
+
+    // Verifica se um numero e primo testando divisores ate a raiz quadrada dele
+    private static boolean ehPrimo(int n) {
+        if (n < 2) {
+            return false;
+        }
+        if (n % 2 == 0) {
+            return n == 2;
+        }
+        for (int i = 3; i * i <= n; i += 2) {
+            if (n % i == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // Transforma chave textual (nomeUsuario) em endereco [0, m-1] via modulo por primo m
@@ -45,8 +64,8 @@ public class TabelaHashEncadeada {
 
         for (int i = 0; i < listaEncadeada.size(); i++) {
             ItemHash item = listaEncadeada.get(i);
-            if (item.chaveNome.equalsIgnoreCase(emp.getNomeUsuario())) {
-                item.emprestimos.add(emp);
+            if (item.getChaveNome().equalsIgnoreCase(emp.getNomeUsuario())) {
+                item.adicionarEmprestimo(emp);
                 return;
             }
         }
@@ -59,8 +78,8 @@ public class TabelaHashEncadeada {
 
         for (int i = 0; i < listaEncadeada.size(); i++) {
             ItemHash item = listaEncadeada.get(i);
-            if (item.chaveNome.equalsIgnoreCase(nome.trim())) {
-                return item.emprestimos;
+            if (item.getChaveNome().equalsIgnoreCase(nome.trim())) {
+                return item.getEmprestimos();
             }
         }
         return new ArrayList<>();

@@ -14,9 +14,6 @@ public class Main {
     // Numero de repeticoes de cada procedimento para calcular a media de tempo
     private static final int REPETICOES = 5;
 
-    // Tamanho primo da tabela hash para distribuir melhor as chaves e reduzir colisoes
-    private static final int TAMANHO_PRIMO_HASH = 4099;//Alterar
-
     // Nome do arquivo que contem os 400 nomes de usuarios para as consultas de pesquisa
     private static final String ARQUIVO_NOMES_PESQUISA = "nomes.txt";
 
@@ -130,7 +127,9 @@ public class Main {
 
         for (int exec = 0; exec < REPETICOES; exec++) {
             ArrayList<Emprestimo> lista = carregarEmprestimos(arquivoEntrada);
-            TabelaHashEncadeada hash = new TabelaHashEncadeada(TAMANHO_PRIMO_HASH);
+            // Tamanho da tabela calculado para cada arquivo: primeiro primo >= quantidade de registros
+            int tamanhoTabela = TabelaHashEncadeada.calcularTamanhoPrimo(lista.size());
+            TabelaHashEncadeada hash = new TabelaHashEncadeada(tamanhoTabela);
             for (int i = 0; i < lista.size(); i++) {
                 hash.inserir(lista.get(i));
             }
