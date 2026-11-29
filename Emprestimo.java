@@ -71,10 +71,8 @@ public class Emprestimo {
 
     // Formata os campos de um empréstimo para exibição no arquivo de resultado da pesquisa
     public String toDetalhePesquisa() {
-        return "Empréstimo: " + codigoEmprestimo + "\n"
-                + "Livro: " + tituloLivro + "\n"
-                + "Autor: " + autor + "\n"
-                + "Data do empréstimo: " + dataEmprestimo.format(FORMATO_DATA) + "\n"
-                + "Data de devolução: " + dataDevolucao.format(FORMATO_DATA) + "\n";
+        return "Empréstimo: " + codigoEmprestimo + " - Livro: " + tituloLivro + " - Autor: " + autor + "\n"
+                + "Data do empréstimo: " + dataEmprestimo.format(FORMATO_DATA)
+                + " - Data de devolução: " + dataDevolucao.format(FORMATO_DATA) + "\n";
     }
 }
